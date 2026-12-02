@@ -15,10 +15,6 @@ jobs:
     name: Build and Deploy to VPS
     runs-on: ubuntu-latest
 
-    env:
-      APP_DIR: ${{ secrets.SERVER_APP_PATH || '/var/www/shopify-filter-app' }}
-      CONTAINER_NAME: shopify-filter-app
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -37,33 +33,57 @@ jobs:
 
       - name: Configure SSH
         env:
-          VPS_SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
-          VPS_HOST: ${{ secrets.SERVER_HOST }}
-          VPS_PORT: ${{ secrets.SERVER_PORT }}
+          VPS_SSH_KEY: ${{ secrets.SERVER_SSH_KEY || secrets.VPS_SSH_KEY }}
+          VPS_HOST: ${{ secrets.SERVER_HOST || secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.SERVER_PORT || secrets.VPS_PORT }}
         run: |
+          if [ -z "$VPS_SSH_KEY" ] || [ -z "$VPS_HOST" ]; then
+            echo "::error::Missing secrets. Add SERVER_SSH_KEY, SERVER_HOST, SERVER_USER (and optional SERVER_PORT) in GitHub repo Settings > Secrets and variables > Actions."
+            exit 1
+          fi
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
           printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
           ssh-keyscan -p "${VPS_PORT:-22}" "$VPS_HOST" >> ~/.ssh/known_hosts
 
-      - name: Deploy to server
+      - name: Deploy to VPS
         env:
-          VPS_HOST: ${{ secrets.SERVER_HOST }}
-          VPS_USER: ${{ secrets.SERVER_USER }}
-          VPS_PORT: ${{ secrets.SERVER_PORT }}
+          VPS_HOST: ${{ secrets.SERVER_HOST || secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.SERVER_USER || secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.SERVER_PORT || secrets.VPS_PORT }}
         run: |
-          ssh -i ~/.ssh/deploy_key -p "${VPS_PORT:-22}" "$VPS_USER@$VPS_HOST" \
-            "APP_DIR='$APP_DIR' CONTAINER_NAME='$CONTAINER_NAME' bash -s" <<'REMOTE'
-          set -euo pipefail
-          cd "$APP_DIR"
-          git fetch origin main
-          git reset --hard origin/main
-          docker build -t "$CONTAINER_NAME:latest" .
-          docker rm -f "$CONTAINER_NAME" 2>/dev/null || true
-          docker run -d --name "$CONTAINER_NAME" --restart unless-stopped \
-            --env-file "$APP_DIR/.env" -p 3000:3000 "$CONTAINER_NAME:latest"
-          docker image prune -f
+          ssh -i ~/.ssh/deploy_key \
+            -p "${VPS_PORT:-22}" \
+            -o StrictHostKeyChecking=yes \
+            "$VPS_USER@$VPS_HOST" 'bash -s' <<'REMOTE'
+          set -e
+          cd /root/shopify-filter-app-new
+
+          echo "Pulling latest code..."
+          git pull --ff-only origin main
+
+          echo "Installing dependencies..."
+          npm ci
+
+          echo "Building application..."
+          npm run build
+
+          echo "Restarting V2 application..."
+          systemctl restart shopify-filter-v2.service
+
+          echo "Waiting for application..."
+          for i in $(seq 1 30); do
+            if curl -fsS https://aisearchfilterv2.webvory.com/healthz >/dev/null; then
+              echo "Deployment successful!"
+              exit 0
+            fi
+            sleep 2
+          done
+
+          echo "Health check failed!"
+          journalctl -u shopify-filter-v2.service -n 60 --no-pager
+          exit 1
           REMOTE
 
       - name: Cleanup SSH key
