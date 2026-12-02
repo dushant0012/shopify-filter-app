@@ -1,0 +1,89 @@
+name: Deploy Shopify Filter V2
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: shopify-filter-v2-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build and Deploy to VPS
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build application
+        run: npm run build
+
+      - name: Configure SSH
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf ‘%s\n’ “$VPS_SSH_KEY” > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p “${VPS_PORT:-22}” “$VPS_HOST” >> ~/.ssh/known_hosts
+
+      - name: Deploy to VPS
+        env:
+          VPS_HOST: ${{ secrets.SERVER_HOST }}
+          VPS_USER: ${{ secrets.SERVER_USER }}
+          VPS_PORT: ${{ secrets.SERVER_PORT }}
+          VPS_USER: ${{ secrets.SERVER_USER }}
+        run: |
+          ssh -i ~/.ssh/deploy_key \
+            -p “${VPS_PORT:-22}” \
+            -o StrictHostKeyChecking=yes \
+            “$VPS_USER@$VPS_HOST” << ‘EOF’
+              set -e
+
+              cd /root/shopify-filter-app-new
+
+              echo “Pulling latest code...”
+              git pull --ff-only origin main
+
+              echo “Installing production dependencies...”
+              npm ci
+
+              echo “Building application...”
+              npm run build
+
+              echo “Restarting V2 application...”
+              systemctl restart shopify-filter-v2.service
+
+              echo “Waiting for application...”
+              for i in $(seq 1 30); do
+                if curl -fsS https://aisearchfilterv2.webvory.com/healthz >/dev/null; then
+                  echo “Deployment successful!”
+                  exit 0
+                fi
+                sleep 2
+              done
+
+              echo “Health check failed!”
+              journalctl -u shopify-filter-v2.service -n 60 --no-pager
+              exit 1
+          EOF
+
+      - name: Cleanup SSH key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key
