@@ -1,49 +1,71 @@
 name: Deploy Shopify Filter V2
 
 on:
-  push:
-    branches:
-      - main
-  workflow_dispatch:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
 
 concurrency:
-  group: shopify-filter-v2-production
-  cancel-in-progress: false
+  group: shopify-filter-v2-production
+  cancel-in-progress: false
 
 jobs:
-  deploy:
-    name: Build and Deploy to VPS
-    runs-on: ubuntu-latest
+  deploy:
+    name: Build and Deploy to VPS
+    runs-on: ubuntu-latest
 
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+    env:
+      APP_DIR: ${{ secrets.SERVER_APP_PATH || '/var/www/shopify-filter-app' }}
+      CONTAINER_NAME: shopify-filter-app
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - name: Install dependencies
-        run: npm ci
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
 
-      - name: Build application
-        run: npm run build
+      - name: Install dependencies
+        run: npm ci
 
-      - name: Configure SSH
-        env:
-          VPS_SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
-          VPS_HOST: ${{ secrets.SERVER_HOST }}
-          VPS_PORT: ${{ secrets.SERVER_PORT }}
-          VPS_PORT: ${{ secrets.SERVER_USER }}
-        run: |
-          mkdir -p ~/.ssh
-          chmod 700 ~/.ssh
-          printf ‘%s\n’ “$VPS_SSH_KEY” > ~/.ssh/deploy_key
-          chmod 600 ~/.ssh/deploy_key
-          ssh-keyscan -p “${VPS_PORT:-22}” “$VPS_HOST” >> ~/.ssh/known_hosts
+      - name: Build application
+        run: npm run build
 
-      - name: Cleanup SSH key
-        if: always()
-        run: rm -f ~/.ssh/deploy_key
+      - name: Configure SSH
+        env:
+          VPS_SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+          VPS_HOST: ${{ secrets.SERVER_HOST }}
+          VPS_PORT: ${{ secrets.SERVER_PORT }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p "${VPS_PORT:-22}" "$VPS_HOST" >> ~/.ssh/known_hosts
+
+      - name: Deploy to server
+        env:
+          VPS_HOST: ${{ secrets.SERVER_HOST }}
+          VPS_USER: ${{ secrets.SERVER_USER }}
+          VPS_PORT: ${{ secrets.SERVER_PORT }}
+        run: |
+          ssh -i ~/.ssh/deploy_key -p "${VPS_PORT:-22}" "$VPS_USER@$VPS_HOST" \
+            "APP_DIR='$APP_DIR' CONTAINER_NAME='$CONTAINER_NAME' bash -s" <<'REMOTE'
+          set -euo pipefail
+          cd "$APP_DIR"
+          git fetch origin main
+          git reset --hard origin/main
+          docker build -t "$CONTAINER_NAME:latest" .
+          docker rm -f "$CONTAINER_NAME" 2>/dev/null || true
+          docker run -d --name "$CONTAINER_NAME" --restart unless-stopped \
+            --env-file "$APP_DIR/.env" -p 3000:3000 "$CONTAINER_NAME:latest"
+          docker image prune -f
+          REMOTE
+
+      - name: Cleanup SSH key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key
