@@ -3,16 +3,12 @@
 client_id = "fba67db92b76a957585902377d0e92d6"
 application_url = "https://aisearchfilterv2.webvory.com"
 embedded = true
-name = "AI Search & Filter"
-handle = "ai-smart-search-filter"
+name = "AI Search & Filter v2"
+handle = "ai-search-filter-v2"
 web_directories = ["."]
 
 [webhooks]
 api_version = "2026-10"
-
-  [[webhooks.subscriptions]]
-  uri = "/webhooks/orders"
-  topics = [ "orders/paid", "orders/cancelled" ]
 
   [[webhooks.subscriptions]]
   uri = "/webhooks/products"
