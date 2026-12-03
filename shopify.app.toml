@@ -1,6 +1,6 @@
 # Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
 
-client_id = "fba67db92b76a957585902377d0e92d6"
+client_id = "fba67db92b70a957585902377d0e92d6"
 application_url = "https://aisearchfilterv2.webvory.com"
 embedded = true
 name = "AI Search & Filter v2"
