@@ -839,7 +839,7 @@ export default function Index() {
         </div>
 
         {/* Improve Sales and Conversion */}
-        <h2 className="dash-section-title">Improve sales and conversion</h2>
+        <h2 className="dash-section-title">Improve Store sales and conversion</h2>
         <div className="sov-grid">
           {/* Box 1: Collection Merchandising */}
           <div
