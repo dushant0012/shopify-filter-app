@@ -1,14 +1,14 @@
 # Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
 
-client_id = "f02601eed3e06bd0922c614d7f4084b9"
-application_url = "https://aisearchfilter.webvory.com"
+client_id = "fba67db92b76a957585902377d0e92d6"
+application_url = "https://aisearchfilterv2.webvory.com"
 embedded = true
 name = "AI Search & Filter"
 handle = "ai-smart-search-filter"
 web_directories = ["."]
 
 [webhooks]
-api_version = "2026-07"
+api_version = "2026-10"
 
   [[webhooks.subscriptions]]
   uri = "/webhooks/orders"
@@ -50,4 +50,4 @@ scopes = "read_inventory,read_locations,read_themes,write_metaobject_definitions
 optional_scopes = ["unauthenticated_read_product_listings"]
 
 [auth]
-redirect_urls = [ "https://aisearchfilter.webvory.com/api/auth" ]
+redirect_urls = [ "https://aisearchfilterv2.webvory.com/api/auth" ]
