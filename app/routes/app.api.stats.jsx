@@ -1,4 +1,4 @@
-import { authenticate } from "../shopify.server";
+import { authenticate, apiVersion } from "../shopify.server";
 
 export const loader = async ({ request }) => {
   const startedAt = Date.now();
@@ -9,7 +9,8 @@ export const loader = async ({ request }) => {
     const shop = session.shop;
     const token = session.accessToken;
     const headers = { "X-Shopify-Access-Token": token, "Content-Type": "application/json" };
-    const apiBase = `https://${shop}/admin/api/2025-10`;
+    const adminApiVersion = process.env.SHOPIFY_ADMIN_API_VERSION || apiVersion;
+    const apiBase = `https://${shop}/admin/api/${adminApiVersion}`;
 
     const restStartedAt = Date.now();
     const [activeRes, draftRes, archivedRes] = await Promise.all([

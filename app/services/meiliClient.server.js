@@ -1,17 +1,19 @@
 import { Meilisearch } from "meilisearch";
 
-let meiliClient;
+const host = process.env.MEILI_HOST;
+const apiKey = process.env.MEILI_API_KEY;
 
-const shopifyLocalHost =  "http://52.52.183.81:7700";
-const vpsHost = "http://10.0.2.139:7700"
+if (!host || !apiKey) {
+  throw new Error("MEILI_HOST and MEILI_API_KEY must be configured");
+}
 
 if (!global.meiliClient) {
   global.meiliClient = new Meilisearch({
-    host: vpsHost,
-    apiKey:  "c9E90mOIsFK2jKgNy69i00PLiy9P/ot0ZE/ww6pfmH8=",
+    host,
+    apiKey,
   });
 }
 
-meiliClient = global.meiliClient;
+const meiliClient = global.meiliClient;
 
 export default meiliClient;
