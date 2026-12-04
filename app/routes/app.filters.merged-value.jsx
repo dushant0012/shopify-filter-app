@@ -2,7 +2,6 @@ import {useCompletedSubmission} from '../hooks/useCompletedSubmission';
 import AdminNoSearchResults from '../components/ui/AdminNoSearchResults';
 import { useNavigate } from "react-router";
 import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
-import LoadingSpinner from "../components/ui/LoadingSpinner";
 import {
   useLoaderData,
   useSubmit,

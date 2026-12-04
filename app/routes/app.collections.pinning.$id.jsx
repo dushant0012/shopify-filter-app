@@ -823,11 +823,9 @@ export default function PinningEditor() {
                         </div>
                       </div>
                     ))}
-                  {isFetchingMore && (
-                    <div style={{ gridColumn: "1 / -1", textAlign: "center", padding: "12px", color: "#64748b", fontSize: "13px" }}>
-                      Loading...
-                    </div>
-                  )}
+                  {isFetchingMore && Array.from({ length: 4 }, (_, index) => (
+                    <div key={`more-skeleton-${index}`} aria-hidden="true" style={{ height: "180px", borderRadius: "12px", background: "#eef2f6" }} />
+                  ))}
                   
                   {/* Pagination Controls */}
                   {totalCount > 0 && (

@@ -615,7 +615,7 @@ export default function Settings() {
               <p className="int-desc">{countryConnection?`Connected for ${countryConnection.countries.length} countries: ${countryConnection.countries.join(', ')}.`:'Approve read-only product listings access in Shopify. No API key needed.'} Stock and collection pages refresh in the background; completed updates appear on reload or the next action.</p>
               {countryConnection&&<div className="quick-view-options">
                 <h4 className="int-title">Country preparation</h4>
-                {countryProgress.data?.error?<p className="int-desc" role="status">{countryProgress.data.error}</p>:!countryProgress.data?<p className="int-desc" role="status">Loading preparation status…</p>:<ul className="country-progress-list" aria-label="Country preparation status">
+                {countryProgress.data?.error?<p className="int-desc" role="status">{countryProgress.data.error}</p>:!countryProgress.data?<div role="status" aria-label="Loading preparation status" style={{ height: "14px", width: "260px", maxWidth: "100%", borderRadius: "6px", background: "#eef2f6", margin: "8px 0" }} />:<ul className="country-progress-list" aria-label="Country preparation status">
                   {countryProgress.data.countries?.map(row=><li className="country-progress-row" key={row.country}>
                     <strong>{new Intl.DisplayNames(['en'],{type:'region'}).of(row.country)} ({row.country})</strong>
                     <span>{row.stockStatus==='checked'?'Stock checked':row.stockStatus==='checking'?'Checking stock…':'Stock check pending'}</span>
