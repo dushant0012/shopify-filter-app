@@ -6,8 +6,11 @@ import AdminLoadingBoundary from "../components/ui/AdminLoadingBoundary";
 import {ensureDefaultGroup} from '../services/defaultFilterGroup.server.js';
 
 export const loader = async ({ request }) => {
+  const loaderStartedAt = Date.now();
   const {session} = await authenticate.admin(request);
+  const authMs = Date.now() - loaderStartedAt;
   await ensureDefaultGroup(session.shop);
+  console.log(`CFP timing: app layout loader shop=${session.shop} auth=${authMs}ms total=${Date.now() - loaderStartedAt}ms`);
 
   // eslint-disable-next-line no-undef
   return { apiKey: process.env.SHOPIFY_API_KEY || "" };

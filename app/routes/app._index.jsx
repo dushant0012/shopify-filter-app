@@ -136,6 +136,16 @@ export default function Index() {
     }
   }, [statsFetcher]);
 
+  // Client-side timing (console only): time from mount until the stats cards get data.
+  const dashboardMountedAt = useRef(Date.now());
+  const statsTimingLoggedRef = useRef(false);
+  useEffect(() => {
+    if (statsFetcher.data && !statsTimingLoggedRef.current) {
+      statsTimingLoggedRef.current = true;
+      console.log(`CFP timing: browser stats data after ${Date.now() - dashboardMountedAt.current}ms`);
+    }
+  }, [statsFetcher.data]);
+
   const shopifyStats = statsFetcher.data || null;
   const shopifyActiveCount = shopifyStats?.activeProducts ?? null;
   const shopifyPublishedCount = shopifyStats?.publishedProducts ?? null;

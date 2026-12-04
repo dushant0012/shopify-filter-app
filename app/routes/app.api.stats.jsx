@@ -12,30 +12,43 @@ export const loader = async ({ request }) => {
     const adminApiVersion = process.env.SHOPIFY_ADMIN_API_VERSION || apiVersion;
     const apiBase = `https://${shop}/admin/api/${adminApiVersion}`;
 
-    const restStartedAt = Date.now();
-    const [activeRes, draftRes, archivedRes] = await Promise.all([
-      fetch(`${apiBase}/products/count.json?status=active`, { headers }),
-      fetch(`${apiBase}/products/count.json?status=draft`,  { headers }),
-      fetch(`${apiBase}/products/count.json?status=archived`, { headers }),
-    ]);
+    // REST counts and GraphQL counts are independent, so run them in parallel.
+    const restPromise = (async () => {
+      const startedAt = Date.now();
+      const [activeRes, draftRes, archivedRes] = await Promise.all([
+        fetch(`${apiBase}/products/count.json?status=active`, { headers }),
+        fetch(`${apiBase}/products/count.json?status=draft`,  { headers }),
+        fetch(`${apiBase}/products/count.json?status=archived`, { headers }),
+      ]);
+      const [activeJson, draftJson, archivedJson] = await Promise.all([
+        activeRes.json(),
+        draftRes.json(),
+        archivedRes.json(),
+      ]);
+      return { activeJson, draftJson, archivedJson, ms: Date.now() - startedAt };
+    })();
 
-    const activeCount   = (await activeRes.json())?.count   ?? 0;
-    const draftCount    = (await draftRes.json())?.count    ?? 0;
-    const archivedCount = (await archivedRes.json())?.count ?? 0;
+    const graphqlPromise = (async () => {
+      const startedAt = Date.now();
+      const colRes = await admin.graphql(`#graphql
+        query {
+          publishedProducts: productsCount(limit: null, query: "status:active AND published_status:published") { count precision }
+          unpublishedProducts: productsCount(limit: null, query: "status:active AND published_status:unpublished") { count precision }
+          allCollections: collectionsCount { count }
+          publishedCollections: collectionsCount(query: "published_status:published") { count }
+          smartCollections: collectionsCount(query: "collection_type:smart") { count }
+        }
+      `);
+      const colJson = await colRes.json();
+      return { colData: colJson?.data, ms: Date.now() - startedAt };
+    })();
 
-    const restMs = Date.now() - restStartedAt;
-    const graphqlStartedAt = Date.now();
-    const colRes = await admin.graphql(`#graphql
-      query {
-        publishedProducts: productsCount(limit: null, query: "status:active AND published_status:published") { count precision }
-        unpublishedProducts: productsCount(limit: null, query: "status:active AND published_status:unpublished") { count precision }
-        allCollections: collectionsCount { count }
-        publishedCollections: collectionsCount(query: "published_status:published") { count }
-        smartCollections: collectionsCount(query: "collection_type:smart") { count }
-      }
-    `);
-    const colData = (await colRes.json())?.data;
-    console.log(`CFP timing: stats shop=${session.shop} rest=${restMs}ms graphql=${Date.now() - graphqlStartedAt}ms`);
+    const [rest, gql] = await Promise.all([restPromise, graphqlPromise]);
+    const activeCount   = rest.activeJson?.count   ?? 0;
+    const draftCount    = rest.draftJson?.count    ?? 0;
+    const archivedCount = rest.archivedJson?.count ?? 0;
+    const colData = gql.colData;
+    console.log(`CFP timing: stats shop=${session.shop} rest=${rest.ms}ms graphql=${gql.ms}ms`);
 
     shopifyStats = {
       activeProducts:       activeCount,
