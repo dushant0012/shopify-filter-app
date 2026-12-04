@@ -7,7 +7,6 @@ import prisma from "../db.server";
 import { syncProducts, startBulkProductSync } from "../services/sync.server";
 import { syncHistoricalOrders } from "../services/orders.server";
 import { productSyncQueue } from "../services/productSyncQueue.server.js";
-import LoadingSpinner from "../components/ui/LoadingSpinner";
 import SyncStatusSummary from "../components/ui/SyncStatusSummary";
 import { syncErrorMessage, syncIssueForJob, productSyncJobWhere, isCompletedSyncTransition } from "../utils/syncError.js";
 
@@ -459,8 +458,28 @@ export default function Index() {
       >
         {/* ———————————————————————————————————————————————— */}
         {!shopifyStats && (
-          <div style={{ minHeight: "200px", display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <LoadingSpinner text="Fetching store overview..." />
+          <div aria-busy="true" aria-label="Loading store overview" role="status">
+            <h2 className="dash-section-title" style={{ marginTop: "0" }}>Store Overview</h2>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "16px", marginBottom: "28px" }}>
+              {Array.from({ length: 8 }).map((_, index) => (
+                <div
+                  key={index}
+                  aria-hidden="true"
+                  style={{
+                    background: "#ffffff",
+                    border: "1px solid #e8edf2",
+                    borderRadius: "14px",
+                    padding: "20px 20px 18px",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "10px",
+                  }}
+                >
+                  <div style={{ height: "13px", width: "60%", borderRadius: "6px", background: "#eef2f6" }} />
+                  <div style={{ height: "30px", width: "40%", borderRadius: "6px", background: "#eef2f6" }} />
+                </div>
+              ))}
+            </div>
           </div>
         )}
         {shopifyStats && (
