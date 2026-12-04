@@ -12,19 +12,109 @@ function mutationLabel(request) {
   return "Saving changes...";
 }
 
-// Placeholder shown while a page loads: a title, a toolbar row and a list of rows,
-// so the layout is already visible before the real data arrives.
-function PageSkeleton() {
-  const bar = (width, height, extra = {}) => ({ width, height, borderRadius: "8px", background: "#eef2f6", ...extra });
+// Pages whose content is a grid of tiles (dashboard and hub pages).
+const CARD_PAGES = new Set(["/app", "/app/collections", "/app/filters", "/app/search", "/app/settings", "/app/upgrade"]);
+// Pages whose content is labelled form sections.
+const FORM_PREFIXES = ["/app/settings/", "/app/filters/settings", "/app/search/settings", "/app/filters/size-mapping"];
+
+// Picks the skeleton that matches the page being opened.
+export function skeletonKindFor(pathname = "") {
+  const path = pathname.replace(/\/+$/, "") || "/app";
+  if (CARD_PAGES.has(path)) return "cards";
+  if (path.startsWith("/app/analytics")) return "analytics";
+  if (FORM_PREFIXES.some(prefix => path.startsWith(prefix))) return "form";
+  return "table";
+}
+
+const block = (style) => <div style={{ background: "#eef2f6", borderRadius: "8px", ...style }} />;
+
+const TABLE_COLUMNS = "minmax(180px, 2fr) repeat(4, minmax(90px, 1fr))";
+
+function HeaderSkeleton() {
+  return (
+    <div style={{ marginBottom: "24px" }}>
+      {block({ width: "260px", height: "28px", marginBottom: "10px" })}
+      {block({ width: "420px", height: "14px" })}
+    </div>
+  );
+}
+
+function CardsSkeleton({ count, columns, height }) {
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: `repeat(${columns}, 1fr)`, gap: "16px" }}>
+      {Array.from({ length: count }, (_, index) => (
+        <div key={index} style={{ background: "#fff", border: "1px solid #e8edf2", borderRadius: "14px", padding: "20px", height, display: "flex", flexDirection: "column", gap: "12px" }}>
+          {block({ height: "13px", width: "55%" })}
+          {block({ height: "30px", width: "38%" })}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function TableSkeleton() {
+  return (
+    <div>
+      <div style={{ display: "flex", gap: "12px", marginBottom: "16px" }}>
+        {block({ width: "240px", height: "36px" })}
+        {block({ width: "120px", height: "36px" })}
+      </div>
+      <div style={{ border: "1px solid #e8edf2", borderRadius: "12px", overflow: "hidden" }}>
+        <div style={{ display: "grid", gridTemplateColumns: TABLE_COLUMNS, gap: "16px", padding: "14px 16px", background: "#f8fafc" }}>
+          {Array.from({ length: 5 }, (_, index) => block({ height: "12px", width: "65%" }))}
+        </div>
+        {Array.from({ length: 8 }, (_, row) => (
+          <div key={row} style={{ display: "grid", gridTemplateColumns: TABLE_COLUMNS, gap: "16px", padding: "16px", borderTop: "1px solid #eef2f6", alignItems: "center" }}>
+            {Array.from({ length: 5 }, (_, column) => block({ height: "14px", width: column === 0 ? "80%" : "55%" }))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function FormSkeleton() {
+  return (
+    <div style={{ maxWidth: "720px" }}>
+      {[0, 1].map(section => (
+        <div key={section} style={{ marginBottom: "32px" }}>
+          {block({ width: "180px", height: "18px", marginBottom: "18px" })}
+          {[0, 1, 2, 3].map(field => (
+            <div key={field} style={{ marginBottom: "16px" }}>
+              {block({ width: "120px", height: "12px", marginBottom: "8px" })}
+              {block({ width: "100%", height: "40px" })}
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function AnalyticsSkeleton() {
+  return (
+    <div>
+      <CardsSkeleton count={4} columns={4} height="96px" />
+      <div style={{ marginTop: "20px", background: "#fff", border: "1px solid #e8edf2", borderRadius: "14px", padding: "20px", height: "300px" }}>
+        {block({ width: "200px", height: "16px", marginBottom: "20px" })}
+        {block({ width: "100%", height: "220px" })}
+      </div>
+    </div>
+  );
+}
+
+function PageSkeleton({ kind }) {
+  const content = {
+    cards: <CardsSkeleton count={6} columns={3} height="120px" />,
+    table: <TableSkeleton />,
+    form: <FormSkeleton />,
+    analytics: <AnalyticsSkeleton />,
+  }[kind] || <TableSkeleton />;
+
   return (
     <div aria-hidden="true" style={{ padding: "24px 32px", maxWidth: "1200px", margin: "0 auto" }}>
-      <div style={bar("260px", "28px", { marginBottom: "24px" })} />
-      <div style={{ display: "flex", gap: "12px", marginBottom: "20px" }}>
-        {[0, 1, 2].map(index => <div key={index} style={bar("120px", "36px")} />)}
-      </div>
-      {[0, 1, 2, 3, 4, 5].map(index => (
-        <div key={index} style={{ height: "56px", borderRadius: "10px", background: "#f5f7fa", border: "1px solid #eef2f6", marginBottom: "10px" }} />
-      ))}
+      <HeaderSkeleton />
+      {content}
     </div>
   );
 }
@@ -42,7 +132,7 @@ export default function AdminLoadingBoundary({ children }) {
     <div style={{ position: "relative" }} aria-busy={busy}>
       {changingPage && (
         <div role="status" aria-live="polite" aria-label="Loading page" style={{ position: "fixed", inset: 0, background: "#fff", zIndex: 9999, overflowY: "auto" }}>
-          <PageSkeleton />
+          <PageSkeleton kind={skeletonKindFor(navigation.location.pathname)} />
         </div>
       )}
       {!changingPage && mutation && (
