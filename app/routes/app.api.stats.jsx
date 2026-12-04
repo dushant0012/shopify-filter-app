@@ -1,6 +1,7 @@
 import { authenticate } from "../shopify.server";
 
 export const loader = async ({ request }) => {
+  const startedAt = Date.now();
   const { admin, session } = await authenticate.admin(request);
   let shopifyStats = null;
 
@@ -10,6 +11,7 @@ export const loader = async ({ request }) => {
     const headers = { "X-Shopify-Access-Token": token, "Content-Type": "application/json" };
     const apiBase = `https://${shop}/admin/api/2025-10`;
 
+    const restStartedAt = Date.now();
     const [activeRes, draftRes, archivedRes] = await Promise.all([
       fetch(`${apiBase}/products/count.json?status=active`, { headers }),
       fetch(`${apiBase}/products/count.json?status=draft`,  { headers }),
@@ -20,6 +22,8 @@ export const loader = async ({ request }) => {
     const draftCount    = (await draftRes.json())?.count    ?? 0;
     const archivedCount = (await archivedRes.json())?.count ?? 0;
 
+    const restMs = Date.now() - restStartedAt;
+    const graphqlStartedAt = Date.now();
     const colRes = await admin.graphql(`#graphql
       query {
         publishedProducts: productsCount(limit: null, query: "status:active AND published_status:published") { count precision }
@@ -30,6 +34,7 @@ export const loader = async ({ request }) => {
       }
     `);
     const colData = (await colRes.json())?.data;
+    console.log(`CFP timing: stats shop=${session.shop} rest=${restMs}ms graphql=${Date.now() - graphqlStartedAt}ms`);
 
     shopifyStats = {
       activeProducts:       activeCount,
@@ -46,5 +51,6 @@ export const loader = async ({ request }) => {
     console.error("CFP: Store stats fetch error:", e?.message);
   }
 
+  console.log(`CFP timing: stats total=${Date.now() - startedAt}ms`);
   return Response.json(shopifyStats);
 };

@@ -12,6 +12,7 @@ import SyncStatusSummary from "../components/ui/SyncStatusSummary";
 import { syncErrorMessage, syncIssueForJob, productSyncJobWhere, isCompletedSyncTransition } from "../utils/syncError.js";
 
 export const loader = async ({ request }) => {
+  const loaderStartedAt = Date.now();
   const { session } = await authenticate.admin(request);
   const shop = session.shop;
   const scope = productSyncJobWhere(shop);
@@ -61,6 +62,7 @@ export const loader = async ({ request }) => {
     processed: latestJob.productsProcessed ?? 0,
     total: latestJob.totalProducts || null,
   } : null;
+  console.log(`CFP timing: dashboard loader shop=${shop} total=${Date.now() - loaderStartedAt}ms`);
   return {
     syncQueueState,
     syncedProductsCount,
