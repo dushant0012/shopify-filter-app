@@ -61,11 +61,11 @@ function TableSkeleton() {
       </div>
       <div style={{ border: "1px solid #e8edf2", borderRadius: "12px", overflow: "hidden" }}>
         <div style={{ display: "grid", gridTemplateColumns: TABLE_COLUMNS, gap: "16px", padding: "14px 16px", background: "#f8fafc" }}>
-          {Array.from({ length: 5 }, (_, index) => block({ height: "12px", width: "65%" }))}
+          {Array.from({ length: 5 }, (_, index) => <div key={index}>{block({ height: "12px", width: "65%" })}</div>)}
         </div>
         {Array.from({ length: 8 }, (_, row) => (
           <div key={row} style={{ display: "grid", gridTemplateColumns: TABLE_COLUMNS, gap: "16px", padding: "16px", borderTop: "1px solid #eef2f6", alignItems: "center" }}>
-            {Array.from({ length: 5 }, (_, column) => block({ height: "14px", width: column === 0 ? "80%" : "55%" }))}
+            {Array.from({ length: 5 }, (_, column) => <div key={column}>{block({ height: "14px", width: column === 0 ? "80%" : "55%" })}</div>)}
           </div>
         ))}
       </div>
@@ -140,7 +140,7 @@ export default function AdminLoadingBoundary({ children }) {
           <LoadingSpinner text={mutationLabel(mutation)} size="50px" />
         </div>
       )}
-      <div style={{ visibility: changingPage ? "hidden" : "visible" }} inert={changingPage ? "" : undefined}>
+      <div style={{ visibility: changingPage ? "hidden" : "visible" }}>
         {children}
       </div>
     </div>
