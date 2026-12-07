@@ -28,6 +28,7 @@ export default function App() {
         <s-link href="/app/analytics">Analytics</s-link>
         <s-link href="/app/collections">Collections</s-link>
         <s-link href="/app/settings">Settings</s-link>
+        <s-link href="/app/help">Help Center</s-link>
         {/* <s-link href="/app/upgrade">Upgrade</s-link> */}
       </s-app-nav>
       <AdminLoadingBoundary>
