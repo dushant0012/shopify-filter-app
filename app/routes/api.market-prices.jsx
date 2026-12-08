@@ -26,5 +26,5 @@ export async function action({request}){
   const {requestMarketPriceRefresh}=await import('../services/marketPriceRefresh.server.js');
   const result=await requestMarketPriceRefresh({shop,country,currency,ids});
   return Response.json(result,{status:result.unsupported?400:202,headers});
- }catch{return Response.json({error:'Price refresh temporarily unavailable'},{status:503,headers});}
+ }catch(error){console.error('[market-prices] refresh failed:',error?.message||error);return Response.json({error:'Price refresh temporarily unavailable'},{status:503,headers});}
 }
