@@ -31,7 +31,7 @@ export async function enqueuePriceInstallation(shop){
 
 // Authentication queues durable work; it never waits for a catalog import.
 // Existing stores keep their saved products and are never automatically resynced.
-export async function prepareInstallationPrices(shop,{discover=discoverPriceCountries,startInitial}={}){
+export async function prepareInstallationPrices(shop,{discover=discoverPriceCountriesAdmin,startInitial}={}){
  if(!validShop(shop))throw Error('Invalid shop');
  const supported=await discover(shop);
  await prisma.marketPriceConfiguration.upsert({where:{shop},create:{shop,...supported},update:supported});
@@ -41,4 +41,28 @@ export async function prepareInstallationPrices(shop,{discover=discoverPriceCoun
  if(previous)return {countries:supported.countries.length,existingJob:true};
  const start=startInitial||(await import('./sync.server.js')).startBulkProductSync;
  return {...await start(shop),countries:supported.countries.length};
+}
+
+// Reads the store's active markets through the Admin API using the app's own
+// session. The public Storefront endpoint is locked on password-protected or
+// private dev stores, so it cannot be used for this lookup.
+export async function discoverPriceCountriesAdmin(shop){
+ if(!validShop(shop))throw Error('Invalid shop');
+ const {unauthenticated}=await import('../shopify.server.js');
+ const {admin}=await unauthenticated.admin(shop);
+ const response=await admin.graphql(`query PriceSupportedCountries{markets(first:50){nodes{status currencySettings{baseCurrency{currencyCode}} conditions{regionsCondition{regions(first:250){nodes{... on MarketRegionCountry{code}}}}}}}}`);
+ const body=await response.json();
+ if(body.errors?.length)throw Error('Supported price countries unavailable');
+ const currencies={};
+ for(const market of body.data?.markets?.nodes||[]){
+  if(market.status!=='ACTIVE')continue;
+  const currency=market.currencySettings?.baseCurrency?.currencyCode;
+  if(!/^[A-Z]{3}$/.test(currency||''))continue;
+  for(const region of market.conditions?.regionsCondition?.regions?.nodes||[]){
+   if(/^[A-Z]{2}$/.test(region.code||'')&&!currencies[region.code])currencies[region.code]=currency;
+  }
+ }
+ const countries=Object.keys(currencies);
+ if(!countries.length)throw Error('Invalid supported price countries');
+ return {countries:countries.sort(),currencies};
 }

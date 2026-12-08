@@ -2,7 +2,7 @@ import {createHash} from 'node:crypto';
 import prisma from '../db.server.js';
 import meili from './meiliClient.server.js';
 import {productSyncQueue} from './productSyncQueue.server.js';
-import {discoverPriceCountries} from './marketPriceInstallation.server.js';
+import {discoverPriceCountriesAdmin} from './marketPriceInstallation.server.js';
 import {getCached,invalidateShop} from './shopCache.server.js';
 import {withProductPriceLock} from './productPriceLock.server.js';
 import {refreshProductMarketPrices} from '../utils/refreshProductMarketPrices.js';
@@ -14,7 +14,7 @@ const hash=value=>createHash('sha256').update(value).digest('hex');
 const read=(shop,id)=>prisma.product.findFirst({where:{id,shop,status:{equals:'active',mode:'insensitive'}},select:{id:true,shop:true,updatedAt:true,tags:true,collections:{select:{collectionId:true}},variants:true}});
 export async function requestMarketPriceRefresh({shop,country,currency,ids}){
  if(!/^[a-z0-9][a-z0-9-]*\.myshopify\.com$/i.test(shop||'')||!/^[A-Z]{2}$/.test(country||'')||!/^[A-Z]{3}$/.test(currency||'')||!Array.isArray(ids)||!ids.length||ids.length>40||ids.some(id=>!/^\d{1,20}$/.test(id)))throw Error('Invalid price refresh scope');
- const supported=await getCached('marketPriceSupported:'+shop,()=>discoverPriceCountries(shop),900);
+ const supported=await getCached('marketPriceSupported:'+shop,()=>discoverPriceCountriesAdmin(shop),900);
  if(supported.currencies[country]!==currency)return {accepted:0,unsupported:true};
  const rows=await prisma.product.findMany({where:{shop,status:{equals:'active',mode:'insensitive'},id:{in:ids.map(id=>'gid://shopify/Product/'+id)}},select:{id:true}});
  let accepted=0;

@@ -64,7 +64,7 @@ async function queueFixture({state,finishedOn=0,priceRefreshChanged=false}={}){
   '../db.server.js':{default:{product:{findMany:async query=>{lookups.push(query);return [{id:'gid://shopify/Product/1'}];}}}},
   './meiliClient.server.js':{default:{}},
   './productSyncQueue.server.js':{productSyncQueue:{getJob:async()=>existing,add:async(...args)=>added.push(args)}},
-  './marketPriceInstallation.server.js':{discoverPriceCountries:async()=>({currencies:{IN:'INR'}})},
+  './marketPriceInstallation.server.js':{discoverPriceCountriesAdmin:async()=>({currencies:{IN:'INR'}})},
   './shopCache.server.js':{getCached:async(_key,read)=>read(),invalidateShop:async()=>{}},
   './productPriceLock.server.js':{withProductPriceLock:async()=>{}},
   '../utils/refreshProductMarketPrices.js':{refreshProductMarketPrices},
