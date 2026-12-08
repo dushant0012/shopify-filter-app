@@ -1,4 +1,25 @@
 {% if template.name == 'collection' %}
+  {%- if collection.products_count > 0 -%}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    "name": {{ collection.title | json }},
+    "numberOfItems": {{ collection.products_count }},
+    "itemListElement": [
+      {%- for product in collection.products limit: 24 -%}
+      {
+        "@type": "ListItem",
+        "position": {{ forloop.index }},
+        "url": {{ product.url | prepend: request.origin | json }},
+        "name": {{ product.title | json }}{%- if product.featured_image -%},
+        "image": {{ product.featured_image | image_url: width: 800 | prepend: 'https:' | json }}{%- endif -%}
+      }{%- unless forloop.last -%},{%- endunless -%}
+      {%- endfor -%}
+    ]
+  }
+  </script>
+  {%- endif -%}
   <div id="cfp-v1-app-container" class="cfp-v1-app-container" style="--cfp-cols-desktop: {{ block.settings.columns_desktop | default: 3 }}; --cfp-cols-mobile: {{ block.settings.columns_mobile | default: 2 }};">
     {% render 'collectionFilterPro',
       filter_bar_bg_color: block.settings.filter_bar_bg_color,
