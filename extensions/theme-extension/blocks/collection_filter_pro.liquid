@@ -1,4 +1,5 @@
 {% if template.name == 'collection' %}
+  {% render 'collection_schema' %}
   <div id="cfp-v1-app-container" class="cfp-v1-app-container" style="--cfp-cols-desktop: {{ block.settings.columns_desktop | default: 3 }}; --cfp-cols-mobile: {{ block.settings.columns_mobile | default: 2 }};">
     {% render 'collectionFilterPro',
       filter_bar_bg_color: block.settings.filter_bar_bg_color,

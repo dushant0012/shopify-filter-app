@@ -1,0 +1,25 @@
+{%- comment -%}
+  JSON-LD for the collection page. Lists the products in the initial grid as a schema.org ItemList.
+  Product offers are not added here: Google's product rules apply to product pages, not listing pages.
+{%- endcomment -%}
+{%- if collection.products_count > 0 -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "name": {{ collection.title | json }},
+  "numberOfItems": {{ collection.products_count }},
+  "itemListElement": [
+    {%- for product in collection.products limit: 24 -%}
+    {
+      "@type": "ListItem",
+      "position": {{ forloop.index }},
+      "url": {{ product.url | prepend: request.origin | json }},
+      "name": {{ product.title | json }}{%- if product.featured_image -%},
+      "image": {{ product.featured_image | image_url: width: 800 | prepend: 'https:' | json }}{%- endif -%}
+    }{%- unless forloop.last -%},{%- endunless -%}
+    {%- endfor -%}
+  ]
+}
+</script>
+{%- endif -%}
