@@ -3,7 +3,7 @@
  * Hijacks the theme's default search input and displays a full-screen search modal.
  */
 
-var API_DOMAIN = 'https://aisearchfilter.webvory.com'; // TODO: Change this to your deployed AWS API domain
+var API_DOMAIN = 'https://aisearchfilterv2.webvory.com'; // TODO: Change this to your deployed AWS API domain
 
 // Submitted searches must redirect even when the theme uses its native search
 // page instead of the Collection Filter Pro search block. Share the lookup with

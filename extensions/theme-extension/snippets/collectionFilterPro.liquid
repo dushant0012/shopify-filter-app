@@ -10,7 +10,7 @@
 <!-- Start the collection request before stylesheets can block inline scripts. -->
 {% # theme-check-disable RemoteAsset %}
 {% # API connection hint, not a downloadable asset; retain the early backend handshake. %}
-<link rel="preconnect" href="https://aisearchfilter.webvory.com" crossorigin>
+<link rel="preconnect" href="https://aisearchfilterv2.webvory.com" crossorigin>
 {% # theme-check-enable RemoteAsset %}
 {{ 'collectionFilterPro.min.js' | asset_url | preload_tag: as: 'script', fetchpriority: 'high' }}
 <style>
@@ -89,7 +89,7 @@
         rankedParams.set('page', '1'); rankedParams.set('limit', '25');
           rankedParams.set('responseProfile', window.cfpCustomerTags || !rankedParams.has('country') ? 'collection-v1' : ['best-selling','bestselling'].includes(rankedParams.get('sortBy'))?'collection-preview-v1':'collection-v2');
         rankedParams.sort();
-        var earlyUrl = 'https://aisearchfilter.webvory.com/api/filter?' + rankedParams.toString();
+        var earlyUrl = 'https://aisearchfilterv2.webvory.com/api/filter?' + rankedParams.toString();
         var previous=window._cfpRankedEarlyFetch;
         if(previous){
           var existing=new URL(previous.url);existing.searchParams.sort();
@@ -101,7 +101,7 @@
         var configurationPromise = null;
         if (rankedParams.get('responseProfile') === 'collection-v2') {
           var configParams = new URLSearchParams(rankedParams);configParams.set('responseProfile','collection-config-v1');
-          configurationPromise = fetch('https://aisearchfilter.webvory.com/api/filter?' + configParams.toString(),{signal:controller.signal,cache:'no-cache'})
+          configurationPromise = fetch('https://aisearchfilterv2.webvory.com/api/filter?' + configParams.toString(),{signal:controller.signal,cache:'no-cache'})
             .then(function(response) { return response.ok ? response.json() : null; }).catch(function() { return null; });
         }
         window._cfpRankedEarlyFetch = {url:earlyUrl,controller:controller,configurationPromise:configurationPromise,promise:fetch(earlyUrl,{signal:controller.signal,cache:'no-cache',priority:'high',headers:{Accept:window.cfpReadEarlyResponse&&rankedParams.get('responseProfile')==='collection-preview-v1'?'application/x-ndjson, application/x-cfp-published-page-v1, application/x-cfp-pinned-prefix-v3, application/json':'application/x-cfp-published-page-v1, application/x-cfp-pinned-prefix-v3, application/json'}})
@@ -129,9 +129,9 @@
           searchParams.set('responseProfile', 'search-fast-cards-v1');
           var searchController = new AbortController();
           var searchTimeout = setTimeout(function() { searchController.abort(); }, 30000);
-          var searchUrl = 'https://aisearchfilter.webvory.com/api/filter?' + searchParams.toString();
+          var searchUrl = 'https://aisearchfilterv2.webvory.com/api/filter?' + searchParams.toString();
           var facetParams = new URLSearchParams(searchParams);facetParams.delete('responseProfile');
-          var facetUrl = 'https://aisearchfilter.webvory.com/api/filter?' + facetParams.toString();
+          var facetUrl = 'https://aisearchfilterv2.webvory.com/api/filter?' + facetParams.toString();
           window._cfpEarlySearch = {url: searchUrl, controller: searchController,
             facetsUrl: facetUrl,
             facetsPromise: fetch(facetUrl, {signal: searchController.signal, cache: 'no-store'})
@@ -148,7 +148,7 @@
       if (collId && !collHandle) params.set('collectionId', collId);
       if (window.Shopify && window.Shopify.country) params.set('country', window.Shopify.country);
 
-      var apiDomain = 'https://aisearchfilter.webvory.com';
+      var apiDomain = 'https://aisearchfilterv2.webvory.com';
 
       window._cfpEarlyFetch = fetch(apiDomain + '/api/filter?' + params.toString())
         .then(function(r) { return r.json(); })

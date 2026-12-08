@@ -5,7 +5,7 @@
     const context = window.cfpCustomizationContext && { ...window.cfpCustomizationContext, themeId: String(window.cfpCustomizationContext.themeId || window.Shopify?.theme?.id || '') };
     if (new URLSearchParams(location.search).get('cfp_disable_customization') === '1') return null;
     if (!context || !/^[a-z0-9][a-z0-9-]*\.myshopify\.com$/i.test(context.shop) || !/^[1-9]\d{0,19}$/.test(context.themeId)) return null;
-    const endpoint = new URL('https://aisearchfilter.webvory.com/api/customization');
+    const endpoint = new URL('https://aisearchfilterv2.webvory.com/api/customization');
     endpoint.search = new URLSearchParams({ shop: context.shop, themeId: context.themeId }).toString();
     const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 1500);
     let config;

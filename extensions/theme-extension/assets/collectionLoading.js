@@ -173,7 +173,7 @@
         if (context.customerTags) params.set('customer_tags',context.customerTags);
         params.set('responseProfile',context.customerTags ? 'collection-v1' : 'collection-preview-v1');
         params.sort();
-        var url = 'https://aisearchfilter.webvory.com/api/filter?' + params;
+        var url = 'https://aisearchfilterv2.webvory.com/api/filter?' + params;
         var previous = window._cfpRankedEarlyFetch;
         if (previous && previous.url === url) {
           if(!provisional){

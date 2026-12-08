@@ -51,7 +51,7 @@ if (typeof window.CfpQuickView === 'undefined') {
           settings = data?.globalSettings;
         }
         if (!settings) {
-          const url = new URL('/api/quick-view', window.API_DOMAIN || 'https://aisearchfilter.webvory.com');
+          const url = new URL('/api/quick-view', window.API_DOMAIN || 'https://aisearchfilterv2.webvory.com');
           url.searchParams.set('shop', window.Shopify.shop);
           const response = await fetch(url, { signal: controller.signal });
           if (!response.ok) return;

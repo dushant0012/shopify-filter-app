@@ -3,7 +3,7 @@
   {{ 'collectionLoading.min.js' | asset_url | preload_tag: as: 'script', fetchpriority: 'high' }}
   {% # theme-check-disable RemoteAsset %}
   {% # API connection hint, not a downloadable asset; this origin cannot be served by Shopify CDN. %}
-  <link rel="preconnect" href="https://aisearchfilter.webvory.com" crossorigin>
+  <link rel="preconnect" href="https://aisearchfilterv2.webvory.com" crossorigin>
   {% # theme-check-enable RemoteAsset %}
   {{ 'collectionFilterPro.css' | asset_url | preload_tag: as: 'style' }}
   <meta name="cfp-collection-context"

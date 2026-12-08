@@ -18,7 +18,7 @@
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), options?.timeoutMs === 5000 ? 5000 : 1500);
     try {
-      const response = await fetch('https://aisearchfilter.webvory.com/api/search-settings?shop=' + encodeURIComponent(window.Shopify.shop), { signal: controller.signal, cache: 'no-store' });
+      const response = await fetch('https://aisearchfilterv2.webvory.com/api/search-settings?shop=' + encodeURIComponent(window.Shopify.shop), { signal: controller.signal, cache: 'no-store' });
       if (!response.ok) return null;
       const { settings } = await response.json();
       if (settings === null) { window.cfpSearchSettings = null; notify(); return null; }

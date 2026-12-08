@@ -3,7 +3,7 @@
  * Dynamic UI Injection and Relative App Proxy Querying
  */ 
 
-var API_DOMAIN = 'https://aisearchfilter.webvory.com';
+var API_DOMAIN = 'https://aisearchfilterv2.webvory.com';
 
 (function () {
   'use strict';

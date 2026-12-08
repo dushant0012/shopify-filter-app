@@ -6,7 +6,7 @@
     const allowed=['shop','collectionId','collectionHandle','country','locale','language','sortBy','page','limit','responseProfile','customer_tags'];
     if([...params.keys()].some(key=>!allowed.includes(key))||!['best-selling','bestselling'].includes(params.get('sortBy')||'best-selling'))return Promise.resolve(null);
     const query=new URLSearchParams(params);query.set('page','1');query.set('limit','25');query.delete('responseProfile');query.sort();
-    const url='https://aisearchfilter.webvory.com/api/collection-filters?'+query;
+    const url='https://aisearchfilterv2.webvory.com/api/collection-filters?'+query;
     if(pending.has(url))return pending.get(url);
     const controller=new AbortController();
     const abort=()=>controller.abort();

@@ -69,7 +69,7 @@
     try {
       // Ask the server to verify and persist this scope independently. Only IDs
       // and context are sent; trusted Shopify reads supply the saved amounts.
-      const origin = typeof API_DOMAIN === 'string' ? API_DOMAIN : 'https://aisearchfilter.webvory.com';
+      const origin = typeof API_DOMAIN === 'string' ? API_DOMAIN : 'https://aisearchfilterv2.webvory.com';
       if(verifyIds.length){
         const params = new URLSearchParams({shop:liveShop,country,currency,ids:verifyIds.join(',')});
         void fetch(origin+'/api/market-prices?'+params,{method:'POST',cache:'no-store',signal:controller.signal}).then(response=>{
@@ -150,7 +150,7 @@
     if (!window.EventSource || document.hidden || !ids.length || !liveShop || !/^[A-Z]{2}$/.test(country || '') || !/^[A-Z]{3}$/.test(currency || '')) { stopLive(); return; }
     if (liveSource && scope === liveScope) return;
     stopLive(); liveScope = scope;
-    const origin = typeof API_DOMAIN === 'string' ? API_DOMAIN : 'https://aisearchfilter.webvory.com';
+    const origin = typeof API_DOMAIN === 'string' ? API_DOMAIN : 'https://aisearchfilterv2.webvory.com';
     let source;
     try { source = new window.EventSource(origin + '/api/price-events?' + params); }
     catch { stopLive(); return; } // Optional live transport must not break cards.
@@ -210,7 +210,7 @@
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),3000);
     try{
       const params=new URLSearchParams({shop,country,currency,ids:ids.join(',')});
-      const origin=typeof API_DOMAIN==='string'?API_DOMAIN:'https://aisearchfilter.webvory.com';
+      const origin=typeof API_DOMAIN==='string'?API_DOMAIN:'https://aisearchfilterv2.webvory.com';
       const response=await fetch(origin+'/api/market-prices?'+params,{signal:controller.signal,cache:'no-store',priority:'high'});
       if(!response.ok)return new Map();
       const data=await response.json();

@@ -8,7 +8,7 @@ if (!window.CfpAnalytics) {
     return `${prefix}_${Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('')}`;
   };
   const shop = window.Shopify?.shop;
-  const api = new URL('/api/v2/events', window.API_DOMAIN || 'https://aisearchfilter.webvory.com');
+  const api = new URL('/api/v2/events', window.API_DOMAIN || 'https://aisearchfilterv2.webvory.com');
   if (shop) api.searchParams.set('shop', shop);
   let allowed = false;
   let anonId = null;

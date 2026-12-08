@@ -76,7 +76,7 @@
     if (!query?.trim()) return;
     const controller = new AbortController(), timeout = setTimeout(() => controller.abort(), 2000);
     try {
-      const response = await fetch(`https://aisearchfilter.webvory.com/api/search-banners?${new URLSearchParams({ shop, q: query })}`, { cache: 'no-store', signal: controller.signal });
+      const response = await fetch(`https://aisearchfilterv2.webvory.com/api/search-banners?${new URLSearchParams({ shop, q: query })}`, { cache: 'no-store', signal: controller.signal });
       if (!response.ok) return;
       const result = await response.json();
       if (!Array.isArray(result.banners)) return;
